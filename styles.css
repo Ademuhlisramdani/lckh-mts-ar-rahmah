@@ -161,5 +161,131 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
   }
 }
 
-@media(max-width:520px){.stat-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}.welcome-icon{display:none}.topbar h2{font-size:19px}.signatures{font-size:10px}}
+
+@media(max-width:520px){
+  .auth-card{
+    padding:24px;
+  }
+
+  .sidebar{
+    padding:10px;
+  }
+
+  .sidebar-brand{
+    padding-bottom:10px;
+  }
+
+  .sidebar-brand strong{
+    font-size:14px;
+  }
+
+  .sidebar-brand small{
+    font-size:10px;
+  }
+
+  .nav-link{
+    font-size:12px;
+    padding:10px;
+  }
+
+  .sidebar-bottom{
+    align-items:flex-start;
+  }
+
+  .side-user{
+    font-size:10px;
+  }
+
+  .logout{
+    font-size:12px;
+    padding:9px 12px;
+  }
+
+  .main-area{
+    padding:0 10px 20px;
+  }
+
+  .topbar{
+    height:auto;
+    min-height:65px;
+    gap:8px;
+    flex-wrap:wrap;
+    padding:12px 0;
+  }
+
+  .topbar h2{
+    font-size:17px;
+  }
+
+  .top-user{
+    font-size:10px;
+    gap:6px;
+  }
+
+  .welcome-card{
+    padding:18px;
+  }
+
+  .welcome-card h1{
+    font-size:18px;
+  }
+
+  .welcome-card p{
+    font-size:12px;
+  }
+
+  .stat-grid{
+    grid-template-columns:1fr;
+  }
+
+  .stat-card{
+    padding:16px;
+  }
+
+  .form-grid{
+    grid-template-columns:1fr;
+  }
+
+  .form-grid .wide{
+    grid-column:auto;
+  }
+
+  .form-actions,
+  .attendance-actions{
+    flex-wrap:wrap;
+  }
+
+  .form-actions button,
+  .attendance-actions button{
+    max-width:100%;
+  }
+
+  .section-heading{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .table-wrap{
+    width:100%;
+    overflow-x:auto;
+  }
+
+  table{
+    min-width:600px;
+  }
+
+  .signatures{
+    gap:12px;
+    font-size:9px;
+  }
+
+  .print-heading h1{
+    font-size:17px;
+  }
+
+  .print-heading p{
+    font-size:9px;
+  }
+}
+
 @media print{body{background:white}.sidebar,.topbar,footer,.section-heading,.filter-row,.panel>.section-heading,.notice{display:none!important}.main-area{margin:0;padding:0}.page{display:none!important}#reportsPage{display:block!important}.panel{border:0;padding:0}.print-heading{display:block!important}table{font-size:10pt}th,td{border:1px solid #333;padding:7px}.table-wrap{border:0;overflow:visible}.signatures{margin-top:45px;page-break-inside:avoid}}
