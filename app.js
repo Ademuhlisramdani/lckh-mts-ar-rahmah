@@ -117,13 +117,18 @@
         <td>${escapeHtml(u.email||"")}</td>
         <td>${escapeHtml(u.nuptk||"-")}</td>
         <td>${escapeHtml(u.job_title||"-")}</td>
-        <td>${u.is_active?"Aktif":"Nonaktif"}</td>
-        <td>
-          <button type="button" class="secondary"
-            onclick="editTeacher('${u.id}')">
-            Edit
-          </button>
-        </td>
+       <td>${u.is_active?"Aktif":"Nonaktif"}</td>
+<td>
+  <button type="button" class="secondary"
+    onclick="editTeacher('${u.id}')">
+    Edit
+  </button>
+
+  <button type="button" class="secondary"
+    onclick="toggleTeacherStatus('${u.id}',${u.is_active})">
+    ${u.is_active?"Nonaktifkan":"Aktifkan"}
+  </button>
+</td>
       </tr>
     `).join("") || '<tr><td colspan="6" class="empty">Belum ada profil guru.</td></tr>';
 }
