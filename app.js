@@ -183,6 +183,43 @@
 
 window.editTeacher = editTeacher;
 
+async function toggleTeacherStatus(id, currentStatus){
+  const action = currentStatus ? "menonaktifkan" : "mengaktifkan";
+
+  if (!confirm("Apakah Anda yakin ingin " + action + " akun guru ini?")) {
+    return;
+  }
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "manage-teachers",
+      {
+        body: {
+          action: "toggle_status",
+          id: id,
+          is_active: !currentStatus
+        }
+      }
+    );
+
+    if (error) {
+      throw new Error(data?.error || error.message);
+    }
+
+    if (!data?.success) {
+      throw new Error(data?.error || "Status akun gagal diperbarui.");
+    }
+
+    alert("Status akun guru berhasil diperbarui.");
+    await loadUsers();
+
+  } catch (error) {
+    alert("Gagal: " + error.message);
+  }
+}
+
+window.toggleTeacherStatus = toggleTeacherStatus;
+
 async function showApp(user){
     currentUser=user;
     const {data,error}=await supabaseClient.from("profiles").select("*").eq("id",user.id).single();
