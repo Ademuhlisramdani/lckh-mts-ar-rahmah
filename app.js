@@ -513,6 +513,8 @@ async function exportReportWord(){
 }
   
 $("teacherForm").addEventListener("submit",createTeacher);
+  $("teacherSearch").addEventListener("input",loadUsers);
+$("teacherStatusFilter").addEventListener("change",loadUsers);
   $("logoutBtn").addEventListener("click",async()=>{await supabaseClient.auth.signOut();location.reload();});
   document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
   document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
