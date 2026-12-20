@@ -1,0 +1,301 @@
+(() => {
+  const cfg = window.LCKH_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+  const loginView = $("loginView"), appView = $("appView");
+  let supabaseClient, currentUser, profile, activities = [], attendance = [];
+  const today = new Date().toISOString().slice(0,10);
+  $("activityDate").value = today;
+  $("reportMonth").value = today.slice(0,7);
+
+  function msg(id, text, error=false){ const el=$(id); el.textContent=text; el.classList.toggle("error",error); }
+  function escapeHtml(value=""){ return String(value).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function dateLabel(s){ if(!s) return ""; return new Date(s+"T00:00:00").toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}); }
+  function setPage(name){
+    document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+    $(name+"Page").classList.remove("hidden");
+    document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+    $("pageTitle").textContent=({dashboard:"Dashboard",activities:"Input Kegiatan",reports:"Riwayat & Cetak",users:"Data Guru"})[name]||"Dashboard";
+    if(name==="reports") loadReport();
+    if(name==="users" && profile.role==="admin") loadUsers();
+  }
+  function monthStart(){ return $("reportMonth").value ? $("reportMonth").value+"-01" : today.slice(0,7)+"-01"; }
+  function monthEnd(){ const [y,m]=monthStart().slice(0,7).split("-").map(Number); return new Date(y,m,0).toISOString().slice(0,10); }
+
+  async function loadMonthData(){
+    const start=today.slice(0,7)+"-01";
+    const end=today.slice(0,7)+"-31";
+    const [a,b]=await Promise.all([
+      supabaseClient.from("activities").select("*").gte("activity_date",start).lte("activity_date",end).order("activity_date",{ascending:false}).order("created_at",{ascending:false}),
+      supabaseClient.from("attendance").select("*").gte("attendance_date",start).lte("attendance_date",end)
+    ]);
+    if(a.error) throw a.error; if(b.error) throw b.error;
+    activities=a.data||[]; attendance=b.data||[];
+    $("statActivities").textContent=activities.length;
+    $("statDays").textContent=new Set(activities.map(x=>x.activity_date)).size;
+    $("statAttendance").textContent=attendance.length;
+    $("recentRows").innerHTML=activities.slice(0,8).map(x=>`<tr><td>${escapeHtml(dateLabel(x.activity_date))}</td><td>${escapeHtml(x.activity_name)}</td><td>${escapeHtml(x.quantity||"")}</td><td>${escapeHtml(x.output||"")}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">Belum ada kegiatan.</td></tr>';
+  }
+  async function loadReport(){
+    const start=monthStart(), end=monthEnd();
+    const {data,error}=await supabaseClient.from("activities").select("*").gte("activity_date",start).lte("activity_date",end).order("activity_date").order("created_at");
+    if(error){msg("activityMessage",error.message,true);return;}
+    const {data:att,error:attErr}=await supabaseClient.from("attendance").select("*").gte("attendance_date",start).lte("attendance_date",end).order("attendance_date");
+    if(attErr){msg("activityMessage",attErr.message,true);return;}
+    const rows=(data||[]).map(x=>({date:x.activity_date,name:x.activity_name,quantity:x.quantity,output:x.output}));
+    (att||[]).forEach(x=>rows.push({date:x.attendance_date,name:x.attendance_type==="masuk"?"Absensi masuk":"Absensi pulang",quantity:"1 Kegiatan",output:x.output||"Disiplin"}));
+    rows.sort((a,b)=>a.date.localeCompare(b.date));
+    $("reportRows").innerHTML=rows.map(x=>`<tr><td>${escapeHtml(dateLabel(x.date))}</td><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.quantity||"")}</td><td>${escapeHtml(x.output||"")}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">Belum ada catatan pada bulan ini.</td></tr>';
+    const [year,month]=start.slice(0,7).split("-");
+    const monthName=new Date(Number(year),Number(month)-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+    $("reportIdentity").innerHTML=`Nama : ${escapeHtml(profile.full_name)}<br>NUPTK : ${escapeHtml(profile.nuptk||"-")}<br>Jabatan : ${escapeHtml(profile.job_title||"-")}<br>Unit Kerja : ${escapeHtml(profile.unit_work||"MTs. Ar-Rahmah")}<br>Bulan : ${escapeHtml(monthName)}`;
+    $("signTeacher").textContent=profile.full_name||"";
+    $("signAdmin").textContent="Gupronul Mubin, S.Ag., M.MPd.";
+    $("signDate").innerHTML=`Tasikmalaya, ${new Date(Number(year),Number(month),0).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}<br>Guru<br><br><br><strong id="signTeacher">${escapeHtml(profile.full_name||"")}</strong>`;
+  }
+  async function loadUsers(){
+    const {data,error}=await supabaseClient.from("profiles").select("full_name,email,nuptk,job_title,is_active").order("full_name");
+    $("userRows").innerHTML=error?`<tr><td colspan="5">${escapeHtml(error.message)}</td></tr>`:(data||[]).map(u=>`<tr><td>${escapeHtml(u.full_name)}</td><td>${escapeHtml(u.email||"")}</td><td>${escapeHtml(u.nuptk||"-")}</td><td>${escapeHtml(u.job_title||"-")}</td><td>${u.is_active?"Aktif":"Nonaktif"}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">Belum ada profil guru.</td></tr>';
+  }
+  async function showApp(user){
+    currentUser=user;
+    const {data,error}=await supabaseClient.from("profiles").select("*").eq("id",user.id).single();
+    if(error) throw error;
+    profile=data;
+    if(!profile.is_active) throw new Error("Akun ini sedang dinonaktifkan. Hubungi administrator.");
+    loginView.classList.add("hidden"); appView.classList.remove("hidden");
+    $("topName").textContent=profile.full_name; $("sideUser").textContent=profile.full_name+" · "+profile.email;
+    $("welcomeName").textContent="Selamat datang, "+profile.full_name;
+    $("rolePill").textContent=profile.role==="admin"?"Administrator":"Guru";
+    document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",profile.role!=="admin"));
+    await loadMonthData(); setPage("dashboard");
+  }
+  $("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault(); msg("loginMessage","Memeriksa akun...");
+    if(!supabaseClient){msg("loginMessage","Konfigurasi Supabase belum diisi pada config.js.",true);return;}
+    const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+    if(error){msg("loginMessage",error.message,true);return;}
+    try{await showApp(data.user);}catch(err){await supabaseClient.auth.signOut();msg("loginMessage",err.message,true);}
+  });
+
+async function exportReportWord(){
+  try {
+    const d = window.docx;
+
+    if (!d) {
+      alert("Pustaka Word belum berhasil dimuat. Periksa koneksi internet.");
+      return;
+    }
+
+    const {
+      Document, Packer, Paragraph, TextRun,
+      Table, TableRow, TableCell,
+      AlignmentType, WidthType, VerticalAlign
+    } = d;
+
+    const makeCell = (text, bold=false) =>
+      new TableCell({
+        width: {size:25, type:WidthType.PERCENTAGE},
+        verticalAlign: VerticalAlign.CENTER,
+        children: [
+          new Paragraph({
+            children: [
+              new TextRun({text:String(text || ""), bold})
+            ]
+          })
+        ]
+      });
+
+    const headers = ["Tanggal","Kegiatan Harian","Kuantitas","Out Put"];
+
+    const tableRows = [
+      new TableRow({
+        children: headers.map(x => makeCell(x,true))
+      })
+    ];
+
+    $("reportRows").querySelectorAll("tr").forEach(tr => {
+      const cells = [...tr.querySelectorAll("td")];
+      if (cells.length === 4) {
+        tableRows.push(
+          new TableRow({
+            children: cells.map(td => makeCell(td.innerText))
+          })
+        );
+      }
+    });
+
+    const identity = $("reportIdentity").innerText
+      .split("\n")
+      .filter(x => x.trim());
+
+    const identityParagraphs = identity.map(line =>
+      new Paragraph({
+        children: [new TextRun({text:line,size:22})]
+      })
+    );
+
+    const adminLines = [
+      "Mengetahui,",
+      "Kepala Madrasah",
+      "",
+      "",
+      $("signAdmin").innerText,
+      "NUPTK: 8460753655200002"
+    ];
+
+    const teacherLines = $("signDate").innerText
+      .split("\n");
+
+    const signatureCell = lines =>
+      new TableCell({
+        width: {size:50,type:WidthType.PERCENTAGE},
+        children: lines.map(line =>
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [
+              new TextRun({text:line,bold:line === $("signAdmin").innerText || line === $("signTeacher").innerText})
+            ]
+          })
+        )
+      });
+
+    const report = new Document({
+      sections: [{
+        children: [
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [
+              new TextRun({
+                text:"YAYASAN AR-ROHMAH RAHAYU SATU",
+                bold:true,size:26
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [
+              new TextRun({
+                text:"MADRASAH TSANAWIYAH AR-RAHMAH",
+                bold:true,size:30
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [
+              new TextRun({
+                text:'Status: Terakreditasi "A" | NSM. 121232780032 | NPSN. 69895106',
+                size:20
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [
+              new TextRun({
+                text:"Kampus: Rahayu I RT. 02 RW. 02 Kel. Sukahurip Kec. Tamansari Kota Tasikmalaya",
+                size:20
+              })
+            ]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            children: [
+              new TextRun({
+                text:"Telp. 085 223 684 055 | Email: arrahrahmts2@gmail.com",
+                size:20
+              })
+            ]
+          }),
+          new Paragraph({
+            border: {
+              bottom: {
+                color:"000000",
+                size:12,
+                style:"double"
+              }
+            },
+            children:[new TextRun(" ")]
+          }),
+          new Paragraph({
+            alignment: AlignmentType.CENTER,
+            spacing:{before:200,after:200},
+            children: [
+              new TextRun({
+                text:"LAPORAN CAPAIAN KINERJA HARIAN GURU",
+                bold:true,size:26
+              })
+            ]
+          }),
+          ...identityParagraphs,
+          new Paragraph({text:" "}),
+          new Table({
+            width:{size:100,type:WidthType.PERCENTAGE},
+            rows:tableRows
+          }),
+          new Paragraph({text:" "}),
+          new Table({
+            width:{size:100,type:WidthType.PERCENTAGE},
+            rows:[
+              new TableRow({
+                children:[
+                  signatureCell(adminLines),
+                  signatureCell(teacherLines)
+                ]
+              })
+            ]
+          })
+        ]
+      }]
+    });
+
+    const blob = await Packer.toBlob(report);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "LCKH_" +
+      ($("reportMonth").value || "Laporan") + ".docx";
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+
+  } catch(error) {
+    console.error(error);
+    alert("Gagal membuat dokumen Word: " + error.message);
+  }
+}
+  
+$("logoutBtn").addEventListener("click",async()=>{await supabaseClient.auth.signOut();location.reload();});
+  document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
+  document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
+  $("activityForm").addEventListener("submit",async e=>{
+    e.preventDefault(); msg("activityMessage","Menyimpan...");
+    const payload={user_id:currentUser.id,activity_date:$("activityDate").value,activity_name:$("activityName").value.trim(),quantity:$("quantity").value.trim(),output:$("output").value,notes:$("notes").value.trim()||null};
+    const {error}=await supabaseClient.from("activities").insert(payload);
+    if(error){msg("activityMessage",error.message,true);return;}
+    $("activityName").value="";$("notes").value="";msg("activityMessage","Kegiatan berhasil disimpan.");
+    await loadMonthData();
+  });
+  async function addAttendance(type){
+    msg("attendanceMessage","Menyimpan absensi...");
+    const {error}=await supabaseClient.from("attendance").insert({user_id:currentUser.id,attendance_date:today,attendance_type:type,attendance_method:"manual",output:"Disiplin"});
+    if(error){msg("attendanceMessage",error.code==="23505"?"Absensi jenis ini sudah tercatat hari ini.":error.message,true);return;}
+    msg("attendanceMessage",type==="masuk"?"Absensi masuk berhasil dicatat.":"Absensi pulang berhasil dicatat.");
+    await loadMonthData();
+  }
+  $("checkInBtn").addEventListener("click",()=>addAttendance("masuk"));
+  $("checkOutBtn").addEventListener("click",()=>addAttendance("pulang"));
+  $("refreshReport").addEventListener("click",loadReport);
+  $("printBtn").addEventListener("click",()=>window.print());
+  $("exportWordBtn").addEventListener("click",exportReportWord);
+$("reportMonth").addEventListener("change",loadReport);
+
+  if(cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY && !cfg.SUPABASE_URL.includes("PASTE_")){
+    supabaseClient=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY);
+    supabaseClient.auth.getSession().then(async({data})=>{if(data.session){try{await showApp(data.session.user)}catch(e){console.error(e)}}});
+  }
+})();

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173d67">
+  <title>LCKH Digital | MTs. Ar-Rahmah</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <main id="loginView" class="auth-shell">
+    <section class="auth-card">
+      <div class="brand-mark">LA</div>
+      <p class="eyebrow">MTs. AR-RAHMAH</p>
+      <h1>LCKH Digital</h1>
+      <p class="muted">Laporan Capaian Kinerja Harian Guru</p>
+      <form id="loginForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="username" required placeholder="nama@email.com">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="Masukkan password">
+        <button class="primary full" type="submit">Masuk</button>
+        <p id="loginMessage" class="message" role="status"></p>
+      </form>
+      <p class="tiny muted">Akun dibuat oleh Administrator. Pendaftaran mandiri tidak tersedia.</p>
+    </section>
+  </main>
+
+  <div id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><div class="brand-mark small">LA</div><div><strong>LCKH Digital</strong><small>MTs. Ar-Rahmah</small></div></div>
+      <nav>
+        <button class="nav-link active" data-page="dashboard">▦ <span>Dashboard</span></button>
+        <button class="nav-link" data-page="activities">＋ <span>Input Kegiatan</span></button>
+        <button class="nav-link" data-page="reports">▤ <span>Riwayat & Cetak</span></button>
+        <button class="nav-link admin-only hidden" data-page="users">♙ <span>Data Guru</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div id="sideUser" class="side-user"></div><button id="logoutBtn" class="logout">Keluar ↗</button></div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar"><div><p class="eyebrow">RUANG KERJA</p><h2 id="pageTitle">Dashboard</h2></div><div class="top-user"><span id="topName">Pengguna</span><span id="rolePill" class="pill">Guru</span></div></header>
+
+      <section id="dashboardPage" class="page">
+        <div class="welcome-card"><div><p class="eyebrow light">LAPORAN KINERJA HARIAN</p><h1 id="welcomeName">Selamat datang</h1><p>Catat kegiatan sedikit demi sedikit. Laporan bulanan akan lebih mudah disiapkan.</p></div><div class="welcome-icon">✓</div></div>
+        <div class="stat-grid">
+          <article class="stat-card"><span class="stat-label">Kegiatan bulan ini</span><strong id="statActivities">0</strong><small>Catatan kegiatan</small></article>
+          <article class="stat-card"><span class="stat-label">Hari tercatat</span><strong id="statDays">0</strong><small>Tanggal dengan aktivitas</small></article>
+          <article class="stat-card"><span class="stat-label">Absensi bulan ini</span><strong id="statAttendance">0</strong><small>Masuk dan pulang</small></article>
+        </div>
+        <div class="section-heading"><div><h3>Kegiatan terbaru</h3><p class="muted">Catatan terakhir yang tersimpan</p></div><button class="secondary" data-goto="activities">Tambah kegiatan</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Kuantitas</th><th>Output</th></tr></thead><tbody id="recentRows"><tr><td colspan="4" class="empty">Belum ada kegiatan.</td></tr></tbody></table></div>
+      </section>
+
+      <section id="activitiesPage" class="page hidden">
+        <div class="panel">
+          <div class="section-heading"><div><h3>Tambah kegiatan harian</h3><p class="muted">Catat aktivitas sesuai tanggal pelaksanaan.</p></div></div>
+          <form id="activityForm" class="form-grid">
+            <div><label for="activityDate">Tanggal</label><input id="activityDate" type="date" required></div>
+            <div class="wide"><label for="activityName">Kegiatan harian</label><input id="activityName" required maxlength="500" placeholder="Contoh: Mengontrol pembiasaan pagi"></div>
+            <div><label for="quantity">Kuantitas</label><input id="quantity" value="1 Kegiatan" required></div>
+            <div><label for="output">Output</label><select id="output"><option>Terlaksana</option><option>Disiplin</option><option>Dalam proses</option><option>Tidak terlaksana</option></select></div>
+            <div class="wide"><label for="notes">Catatan (opsional)</label><textarea id="notes" rows="2" placeholder="Keterangan tambahan"></textarea></div>
+            <div class="wide form-actions"><button class="primary" type="submit">Simpan kegiatan</button><p id="activityMessage" class="message"></p></div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="section-heading"><div><h3>Absensi cepat</h3><p class="muted">Pilih pencatatan manual. Sistem menyimpan satu catatan per jenis per hari.</p></div></div>
+          <div class="attendance-actions"><button class="secondary" id="checkInBtn">↘ Absensi masuk</button><button class="secondary" id="checkOutBtn">↗ Absensi pulang</button></div>
+          <p id="attendanceMessage" class="message"></p>
+        </div>
+      </section>
+
+      <section id="reportsPage" class="page hidden">
+        <div class="panel">
+          <div class="section-heading"><div><h3>Riwayat dan cetak LCKH</h3><p class="muted">Pilih bulan untuk meninjau catatan. Fitur ekspor Word/PDF akan disempurnakan pada tahap berikutnya.</p></div></div>
+          <div class="filter-row"><div><label for="reportMonth">Bulan laporan</label><input id="reportMonth" type="month"></div><button class="secondary" id="refreshReport">Tampilkan</button><button class="primary" id="printBtn">Cetak / Simpan PDF</button><button class="secondary" id="exportWordBtn">Unduh Word (.docx)</button></div>
+          <div id="reportPrintArea">
+            
+<div class="print-heading">
+  <h2>YAYASAN AR-ROHMAH RAHAYU SATU</h2>
+  <h1>MADRASAH TSANAWIYAH AR-RAHMAH</h1>
+  <p>Status: Terakreditasi "A" | NSM. 121232780032 | NPSN. 69895106</p>
+  <p>Kampus: Rahayu I RT. 02 RW. 02 Kel. Sukahurip Kec. Tamansari Kota Tasikmalaya</p>
+  <p>Telp. 085 223 684 055 | Email: arrahrahmts2@gmail.com</p>
+  <hr>
+  <h3>LAPORAN CAPAIAN KINERJA HARIAN GURU</h3>
+  <div id="reportIdentity"></div>
+</div>
+
+            <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Kegiatan Harian</th><th>Kuantitas</th><th>Out Put</th></tr></thead><tbody id="reportRows"><tr><td colspan="4" class="empty">Pilih bulan laporan.</td></tr></tbody></table></div>
+           <div class="signatures">
+  <div>
+    Mengetahui,<br>
+    Kepala Madrasah<br><br><br>
+    <strong id="signAdmin">Gupronul Mubin, S.Ag., M.MPd.</strong><br>
+    NUPTK: 8460753655200002
+  </div>
+  <div id="signDate">
+    Tasikmalaya, ...<br>
+    Guru<br><br><br>
+    <strong id="signTeacher">Nama Guru</strong>
+  </div>
+</div>
+        </div>
+      </section>
+
+      <section id="usersPage" class="page hidden">
+        <div class="panel">
+          <div class="section-heading"><div><h3>Data guru</h3><p class="muted">Daftar profil pengguna yang telah dibuat di Authentication.</p></div></div>
+          <div class="notice">Untuk menjaga keamanan, pembuatan akun guru dilakukan melalui Supabase Authentication. Fitur pembuatan akun langsung dari dashboard akan ditambahkan setelah fungsi server aman disiapkan.</div>
+          <div class="table-wrap"><table><thead><tr><th>Nama</th><th>Email</th><th>NUPTK</th><th>Jabatan</th><th>Status</th></tr></thead><tbody id="userRows"><tr><td colspan="5" class="empty">Memuat data...</td></tr></tbody></table></div>
+        </div>
+      </section>
+      <footer> LCKH Digital · MTs. Ar-Rahmah </footer>
+    </section>
+  </div>
+  <script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
