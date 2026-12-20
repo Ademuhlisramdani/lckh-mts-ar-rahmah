@@ -104,9 +104,29 @@
     }
   }
   async function loadUsers(){
-    const {data,error}=await supabaseClient.from("profiles").select("full_name,email,nuptk,job_title,is_active").order("full_name");
-    $("userRows").innerHTML=error?`<tr><td colspan="5">${escapeHtml(error.message)}</td></tr>`:(data||[]).map(u=>`<tr><td>${escapeHtml(u.full_name)}</td><td>${escapeHtml(u.email||"")}</td><td>${escapeHtml(u.nuptk||"-")}</td><td>${escapeHtml(u.job_title||"-")}</td><td>${u.is_active?"Aktif":"Nonaktif"}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">Belum ada profil guru.</td></tr>';
-  }
+  const {data,error}=await supabaseClient
+    .from("profiles")
+    .select("id,full_name,email,nuptk,job_title,unit_work,is_active")
+    .order("full_name");
+
+  $("userRows").innerHTML=error
+    ? `<tr><td colspan="6">${escapeHtml(error.message)}</td></tr>`
+    : (data||[]).map(u=>`
+      <tr>
+        <td>${escapeHtml(u.full_name||"")}</td>
+        <td>${escapeHtml(u.email||"")}</td>
+        <td>${escapeHtml(u.nuptk||"-")}</td>
+        <td>${escapeHtml(u.job_title||"-")}</td>
+        <td>${u.is_active?"Aktif":"Nonaktif"}</td>
+        <td>
+          <button type="button" class="secondary"
+            onclick="editTeacher('${u.id}')">
+            Edit
+          </button>
+        </td>
+      </tr>
+    `).join("") || '<tr><td colspan="6" class="empty">Belum ada profil guru.</td></tr>';
+}
   async function showApp(user){
     currentUser=user;
     const {data,error}=await supabaseClient.from("profiles").select("*").eq("id",user.id).single();
