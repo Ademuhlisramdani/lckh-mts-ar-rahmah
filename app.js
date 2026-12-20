@@ -103,38 +103,67 @@
       button.disabled = false;
     }
   }
-  async function loadUsers(){
+  
+async function loadUsers(){
   const {data,error}=await supabaseClient
     .from("profiles")
     .select("id,full_name,email,nuptk,job_title,unit_work,is_active")
     .order("full_name");
 
-  $("userRows").innerHTML=error
-    ? `<tr><td colspan="6">${escapeHtml(error.message)}</td></tr>`
-    : (data||[]).map(u=>`
-      <tr>
-        <td>${escapeHtml(u.full_name||"")}</td>
-        <td>${escapeHtml(u.email||"")}</td>
-        <td>${escapeHtml(u.nuptk||"-")}</td>
-        <td>${escapeHtml(u.job_title||"-")}</td>
-       <td>${u.is_active?"Aktif":"Nonaktif"}</td>
-<td>
-  <button type="button" class="secondary"
-    onclick="editTeacher('${u.id}')">
-    Edit
-  </button>
+  const rows = $("userRows");
 
-  <button type="button" class="secondary"
-    onclick="toggleTeacherStatus('${u.id}',${u.is_active})">
-    ${u.is_active?"Nonaktifkan":"Aktifkan"}
-  </button>
-  <button type="button" class="secondary"
-  onclick="resetTeacherPassword('${u.id}')">
-  Reset Password
-</button>
-</td>
-      </tr>
-    `).join("") || '<tr><td colspan="6" class="empty">Belum ada profil guru.</td></tr>';
+  if(error){
+    rows.innerHTML = `<tr><td colspan="6">${escapeHtml(error.message)}</td></tr>`;
+    return;
+  }
+
+  const search = ($("teacherSearch")?.value || "").trim().toLowerCase();
+  const status = $("teacherStatusFilter")?.value || "all";
+
+  const filtered = (data || []).filter(u => {
+    const searchable = [
+      u.full_name,
+      u.email,
+      u.nuptk,
+      u.job_title,
+      u.unit_work
+    ].join(" ").toLowerCase();
+
+    const matchSearch = searchable.includes(search);
+
+    const matchStatus =
+      status === "all" ||
+      (status === "active" && u.is_active === true) ||
+      (status === "inactive" && u.is_active === false);
+
+    return matchSearch && matchStatus;
+  });
+
+  rows.innerHTML = filtered.map(u => `
+    <tr>
+      <td>${escapeHtml(u.full_name||"")}</td>
+      <td>${escapeHtml(u.email||"")}</td>
+      <td>${escapeHtml(u.nuptk||"-")}</td>
+      <td>${escapeHtml(u.job_title||"-")}</td>
+      <td>${u.is_active?"Aktif":"Nonaktif"}</td>
+      <td>
+        <button type="button" class="secondary"
+          onclick="editTeacher('${u.id}')">
+          Edit
+        </button>
+
+        <button type="button" class="secondary"
+          onclick="toggleTeacherStatus('${u.id}',${u.is_active})">
+          ${u.is_active?"Nonaktifkan":"Aktifkan"}
+        </button>
+
+        <button type="button" class="secondary"
+          onclick="resetTeacherPassword('${u.id}')">
+          Reset Password
+        </button>
+      </td>
+    </tr>
+  `).join("") || '<tr><td colspan="6" class="empty">Data guru tidak ditemukan.</td></tr>';
 }
 
   async function editTeacher(id){
