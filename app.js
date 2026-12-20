@@ -52,6 +52,57 @@
     $("signAdmin").textContent="Gupronul Mubin, S.Ag., M.MPd.";
     $("signDate").innerHTML=`Tasikmalaya, ${new Date(Number(year),Number(month),0).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}<br>Guru<br><br><br><strong id="signTeacher">${escapeHtml(profile.full_name||"")}</strong>`;
   }
+    async function createTeacher(event){
+    event.preventDefault();
+
+    const button = $("createTeacherBtn");
+    const message = $("teacherMessage");
+
+    const full_name = $("teacherName").value.trim();
+    const email = $("teacherEmail").value.trim();
+    const password = $("teacherPassword").value;
+    const nuptk = $("teacherNuptk").value.trim();
+    const job_title = $("teacherJobTitle").value.trim();
+    const unit_work = $("teacherUnitWork").value.trim();
+
+    message.textContent = "Sedang membuat akun guru...";
+    button.disabled = true;
+
+    try {
+      const { data, error } = await supabaseClient.functions.invoke(
+        "manage-teachers",
+        {
+          body: {
+            full_name,
+            email,
+            password,
+            nuptk,
+            job_title,
+            unit_work
+          }
+        }
+      );
+
+      if (error) {
+        throw new Error(data?.error || error.message);
+      }
+
+      if (!data?.success) {
+        throw new Error(data?.error || "Akun guru gagal dibuat.");
+      }
+
+      message.textContent = "Akun guru berhasil dibuat.";
+      $("teacherForm").reset();
+      $("teacherUnitWork").value = "MTs. Ar-Rahmah";
+
+      await loadUsers();
+
+    } catch (error) {
+      message.textContent = "Gagal: " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  }
   async function loadUsers(){
     const {data,error}=await supabaseClient.from("profiles").select("full_name,email,nuptk,job_title,is_active").order("full_name");
     $("userRows").innerHTML=error?`<tr><td colspan="5">${escapeHtml(error.message)}</td></tr>`:(data||[]).map(u=>`<tr><td>${escapeHtml(u.full_name)}</td><td>${escapeHtml(u.email||"")}</td><td>${escapeHtml(u.nuptk||"-")}</td><td>${escapeHtml(u.job_title||"-")}</td><td>${u.is_active?"Aktif":"Nonaktif"}</td></tr>`).join("")||'<tr><td colspan="5" class="empty">Belum ada profil guru.</td></tr>';
@@ -269,7 +320,8 @@ async function exportReportWord(){
   }
 }
   
-$("logoutBtn").addEventListener("click",async()=>{await supabaseClient.auth.signOut();location.reload();});
+$("teacherForm").addEventListener("submit",createTeacher);
+  $("logoutBtn").addEventListener("click",async()=>{await supabaseClient.auth.signOut();location.reload();});
   document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.page)));
   document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>setPage(b.dataset.goto)));
   $("activityForm").addEventListener("submit",async e=>{
