@@ -109,7 +109,46 @@
       <section id="usersPage" class="page hidden">
         <div class="panel">
           <div class="section-heading"><div><h3>Data guru</h3><p class="muted">Daftar profil pengguna yang telah dibuat di Authentication.</p></div></div>
-          <div class="notice">Untuk menjaga keamanan, pembuatan akun guru dilakukan melalui Supabase Authentication. Fitur pembuatan akun langsung dari dashboard akan ditambahkan setelah fungsi server aman disiapkan.</div>
+          <div class="notice">
+  Tambahkan akun guru baru melalui formulir berikut.
+</div>
+
+<form id="teacherForm">
+  <div class="form-grid">
+    <label>
+      Nama Lengkap
+      <input type="text" id="teacherName" required placeholder="Nama lengkap guru">
+    </label>
+
+    <label>
+      Email
+      <input type="email" id="teacherEmail" required placeholder="Email guru">
+    </label>
+
+    <label>
+      NUPTK
+      <input type="text" id="teacherNuptk" placeholder="Nomor NUPTK">
+    </label>
+
+    <label>
+      Jabatan
+      <input type="text" id="teacherJobTitle" placeholder="Contoh: Guru Mata Pelajaran">
+    </label>
+
+    <label>
+      Unit Kerja
+      <input type="text" id="teacherUnitWork" value="MTs. Ar-Rahmah">
+    </label>
+
+    <label>
+      Kata Sandi
+      <input type="password" id="teacherPassword" required minlength="8" placeholder="Minimal 8 karakter">
+    </label>
+  </div>
+
+  <button type="submit" id="createTeacherBtn">Tambah Akun Guru</button>
+  <p id="teacherMessage" class="muted"></p>
+</form>
           <div class="table-wrap"><table><thead><tr><th>Nama</th><th>Email</th><th>NUPTK</th><th>Jabatan</th><th>Status</th></tr></thead><tbody id="userRows"><tr><td colspan="5" class="empty">Memuat data...</td></tr></tbody></table></div>
         </div>
       </section>
