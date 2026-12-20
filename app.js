@@ -127,7 +127,58 @@
       </tr>
     `).join("") || '<tr><td colspan="6" class="empty">Belum ada profil guru.</td></tr>';
 }
-  async function showApp(user){
+
+  async function editTeacher(id){
+  const {data,error}=await supabaseClient
+    .from("profiles")
+    .select("id,full_name,nuptk,job_title,unit_work")
+    .eq("id",id)
+    .single();
+
+  if(error){
+    alert("Gagal mengambil data guru: "+error.message);
+    return;
+  }
+
+  const full_name=prompt("Nama lengkap guru:",data.full_name||"");
+  if(full_name===null) return;
+
+  const nuptk=prompt("NUPTK:",data.nuptk||"");
+  if(nuptk===null) return;
+
+  const job_title=prompt("Jabatan:",data.job_title||"");
+  if(job_title===null) return;
+
+  const unit_work=prompt("Unit kerja:",data.unit_work||"MTs. Ar-Rahmah");
+  if(unit_work===null) return;
+
+  if(!full_name.trim()){
+    alert("Nama lengkap tidak boleh kosong.");
+    return;
+  }
+
+  const {error:updateError}=await supabaseClient
+    .from("profiles")
+    .update({
+      full_name:full_name.trim(),
+      nuptk:nuptk.trim()||null,
+      job_title:job_title.trim()||null,
+      unit_work:unit_work.trim()||"MTs. Ar-Rahmah"
+    })
+    .eq("id",id);
+
+  if(updateError){
+    alert("Gagal memperbarui data: "+updateError.message);
+    return;
+  }
+
+    alert("Data guru berhasil diperbarui.");
+  await loadUsers();
+}
+
+window.editTeacher = editTeacher;
+
+async function showApp(user){
     currentUser=user;
     const {data,error}=await supabaseClient.from("profiles").select("*").eq("id",user.id).single();
     if(error) throw error;
