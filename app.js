@@ -223,6 +223,52 @@ async function toggleTeacherStatus(id, currentStatus){
 }
 
 window.toggleTeacherStatus = toggleTeacherStatus;
+  async function resetTeacherPassword(id){
+  const newPassword = prompt(
+    "Masukkan kata sandi baru untuk guru (minimal 8 karakter):"
+  );
+
+  if (newPassword === null) return;
+
+  if (newPassword.length < 8) {
+    alert("Kata sandi minimal harus 8 karakter.");
+    return;
+  }
+
+  const confirmation = confirm(
+    "Apakah Anda yakin ingin mengganti kata sandi guru ini?"
+  );
+
+  if (!confirmation) return;
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "manage-teachers",
+      {
+        body: {
+          action: "reset_password",
+          id: id,
+          password: newPassword
+        }
+      }
+    );
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    if (!data?.success) {
+      throw new Error(data?.error || "Reset kata sandi gagal.");
+    }
+
+    alert("Kata sandi guru berhasil diperbarui.");
+
+  } catch (error) {
+    alert("Gagal: " + error.message);
+  }
+}
+
+window.resetTeacherPassword = resetTeacherPassword;
 
 async function showApp(user){
     currentUser=user;
