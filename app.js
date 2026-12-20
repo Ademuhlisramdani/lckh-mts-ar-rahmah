@@ -128,6 +128,10 @@
     onclick="toggleTeacherStatus('${u.id}',${u.is_active})">
     ${u.is_active?"Nonaktifkan":"Aktifkan"}
   </button>
+  <button type="button" class="secondary"
+  onclick="resetTeacherPassword('${u.id}')">
+  Reset Password
+</button>
 </td>
       </tr>
     `).join("") || '<tr><td colspan="6" class="empty">Belum ada profil guru.</td></tr>';
