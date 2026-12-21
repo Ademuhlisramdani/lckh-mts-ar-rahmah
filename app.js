@@ -41,9 +41,28 @@
     if(error){msg("activityMessage",error.message,true);return;}
     const {data:att,error:attErr}=await supabaseClient.from("attendance").select("*").gte("attendance_date",start).lte("attendance_date",end).order("attendance_date");
     if(attErr){msg("activityMessage",attErr.message,true);return;}
-    const rows=(data||[]).map(x=>({date:x.activity_date,name:x.activity_name,quantity:x.quantity,output:x.output}));
-    (att||[]).forEach(x=>rows.push({date:x.attendance_date,name:x.attendance_type==="masuk"?"Absensi masuk":"Absensi pulang",quantity:"1 Kegiatan",output:x.output||"Disiplin"}));
-    rows.sort((a,b)=>a.date.localeCompare(b.date));
+    const rows = (data || []).map(x => ({
+  date: x.activity_date,
+  created_at: x.created_at,
+  name: x.activity_name,
+  quantity: x.quantity,
+  output: x.output
+}));
+
+(att || []).forEach(x => rows.push({
+  date: x.attendance_date,
+  created_at: x.created_at,
+  name: x.attendance_type === "masuk" ? "Absensi masuk" : "Absensi pulang",
+  quantity: "1 Kegiatan",
+  output: x.output || "Disiplin"
+}));
+
+rows.sort((a, b) => {
+  const dateCompare = a.date.localeCompare(b.date);
+  if (dateCompare !== 0) return dateCompare;
+
+  return new Date(a.created_at) - new Date(b.created_at);
+});
     
 $("reportRows").innerHTML = rows.map((x, i) => {
   const isFirst = i === 0 || x.date !== rows[i - 1].date;
