@@ -67,8 +67,10 @@ input,select,textarea{width:100%;border:1px solid #dce3eb;border-radius:10px;pad
   text-align:left;
   font-size:12px;
   line-height:1.7;
-  max-width:520px;
-  margin:0 auto 18px;
+  width:100%;
+  max-width:none;
+  margin:0 0 18px;
+  box-sizing:border-box;
 }
 .letterhead{
   display:grid;
