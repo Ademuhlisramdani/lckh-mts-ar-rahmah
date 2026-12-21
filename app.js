@@ -149,7 +149,7 @@ $("reportRows").innerHTML = rows.map((x, i) => {
 async function loadUsers(){
   const {data,error}=await supabaseClient
     .from("profiles")
-    .select("id,full_name,email,nuptk,job_title,unit_work,is_active")
+    .select("id,full_name,email,nuptk,job_title,unit_work,is_active,approval_status")
     .order("full_name");
 
   const rows = $("userRows");
