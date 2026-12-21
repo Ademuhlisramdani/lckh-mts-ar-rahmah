@@ -461,7 +461,12 @@ const headers = ["Tanggal","Kegiatan Harian","Kuantitas","Out Put"];
 
 const tableRows = [
   new TableRow({
-    children: headers.map(x => makeCell(x,true))
+    children: [
+  makeCell(headers[0],true,true,2414),
+  makeCell(headers[1],true,true,4111),
+  makeCell(headers[2],true,true,1418),
+  makeCell(headers[3],true,true,1695)
+]
   })
 ];
 
