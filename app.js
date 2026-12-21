@@ -515,9 +515,9 @@ makeCell(cells[3].innerText, false, true, 1695)
             verticalMerge: VerticalMergeType.CONTINUE,
             children: [new Paragraph({text:""})]
           }),
-          makeCell(cells[0].innerText),
-makeCell(cells[1].innerText, false, true),
-makeCell(cells[2].innerText, false, true)
+          makeCell(cells[0].innerText, false, false, 4112),
+makeCell(cells[1].innerText, false, true, 1418),
+makeCell(cells[2].innerText, false, true, 1695)
         ]
       })
     );
