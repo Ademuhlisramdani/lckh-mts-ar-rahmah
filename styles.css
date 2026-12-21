@@ -71,12 +71,23 @@ input,select,textarea{width:100%;border:1px solid #dce3eb;border-radius:10px;pad
   margin:0 auto 18px;
 }
 .letterhead{
-  display:flex;
+  display:grid;
+  grid-template-columns:100px 1fr 100px;
   align-items:center;
-  justify-content:center;
-  gap:20px;
   text-align:center;
   margin-bottom:10px;
+  gap:0;
+}
+
+.print-logo{
+  grid-column:1;
+  grid-row:1;
+}
+
+.letterhead-text{
+  grid-column:2 / 4;
+  grid-row:1;
+  text-align:center;
 }
 
 .print-logo{
