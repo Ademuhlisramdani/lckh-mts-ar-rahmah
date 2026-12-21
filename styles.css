@@ -394,7 +394,7 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
   grid-column:1;
   grid-row:1;
   position:relative;
-  left:-15px;
+  left:0;
   top:0;
   transform:none;
   width:90px;
