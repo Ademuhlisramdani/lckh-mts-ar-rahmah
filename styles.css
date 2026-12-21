@@ -438,8 +438,9 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
   text-align:center;
 }
 
-/* PERBAIKAN TAMPILAN RIWAYAT & CETAK DI HP */
-@media (max-width: 600px) {
+
+/* PENYEMPURNAAN RIWAYAT & CETAK KHUSUS LAYAR HP */
+@media screen and (max-width: 600px) {
 
   #reportsPage .panel {
     padding: 12px;
@@ -492,17 +493,77 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
     line-height: 1.5;
   }
 
+  /* Kop laporan */
+  #reportsPage .letterhead {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    width: 100%;
+    min-height: 70px;
+    align-items: center;
+    gap: 0;
+  }
+
+  #reportsPage .letterhead .print-logo {
+    grid-column: 1;
+    grid-row: 1;
+    width: 52px;
+    height: 58px;
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    object-fit: contain;
+    justify-self: start;
+    align-self: center;
+    z-index: 2;
+  }
+
+  #reportsPage .letterhead .letterhead-text {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+    display: block;
+    text-align: center;
+  }
+
+  #reportsPage .letterhead .letterhead-text h2 {
+    font-size: 9px;
+    line-height: 1.3;
+  }
+
+  #reportsPage .letterhead .letterhead-text h1 {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  #reportsPage .letterhead .letterhead-text p {
+    font-size: 7px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  /* Tanda tangan dua kolom seperti dokumen asli */
   #reportsPage .signatures {
     display: flex;
-    flex-direction: column;
-    gap: 28px;
-    margin-top: 25px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100%;
+    margin-top: 30px;
+    font-size: 9px;
+    text-align: center;
   }
 
   #reportsPage .signatures > div {
-    width: 100%;
+    width: 48%;
+    flex: 0 0 48%;
     box-sizing: border-box;
-    font-size: 12px;
+    font-size: 9px;
     line-height: 1.6;
   }
 }
+
