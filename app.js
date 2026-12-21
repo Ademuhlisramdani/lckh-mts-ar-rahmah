@@ -213,30 +213,55 @@ async function loadUsers(){
   });
 
   rows.innerHTML = filtered.map(u => `
-    <tr>
-      <td>${escapeHtml(u.full_name||"")}</td>
-      <td>${escapeHtml(u.email||"")}</td>
-      <td>${escapeHtml(u.nuptk||"-")}</td>
-      <td>${escapeHtml(u.job_title||"-")}</td>
-      <td>${u.is_active?"Aktif":"Nonaktif"}</td>
-      <td>
-        <button type="button" class="secondary"
-          onclick="editTeacher('${u.id}')">
-          Edit
-        </button>
-
-        <button type="button" class="secondary"
-          onclick="toggleTeacherStatus('${u.id}',${u.is_active})">
-          ${u.is_active?"Nonaktifkan":"Aktifkan"}
-        </button>
-
-        <button type="button" class="secondary"
-          onclick="resetTeacherPassword('${u.id}')">
-          Reset Password
-        </button>
-      </td>
-    </tr>
-  `).join("") || '<tr><td colspan="6" class="empty">Data guru tidak ditemukan.</td></tr>';
+  <tr>
+    <td>${escapeHtml(u.full_name||"")}</td>
+    <td>${escapeHtml(u.email||"")}</td>
+    <td>${escapeHtml(u.nuptk||"-")}</td>
+    <td>${escapeHtml(u.job_title||"-")}</td>
+    <td>
+      ${
+        u.approval_status === "pending"
+          ? "Menunggu Persetujuan"
+          : u.approval_status === "rejected"
+          ? "Ditolak"
+          : u.is_active
+          ? "Aktif"
+          : "Nonaktif"
+      }
+    </td>
+    <td>
+      ${
+        u.approval_status === "pending"
+        ? `
+          <button type="button" class="primary"
+            onclick="approveTeacher('${u.id}','approved')">
+            Setujui
+          </button>
+          <button type="button" class="secondary"
+            onclick="approveTeacher('${u.id}','rejected')">
+            Tolak
+          </button>
+        `
+        : u.approval_status === "approved"
+        ? `
+          <button type="button" class="secondary"
+            onclick="editTeacher('${u.id}')">
+            Edit
+          </button>
+          <button type="button" class="secondary"
+            onclick="toggleTeacherStatus('${u.id}',${u.is_active})">
+            ${u.is_active?"Nonaktifkan":"Aktifkan"}
+          </button>
+          <button type="button" class="secondary"
+            onclick="resetTeacherPassword('${u.id}')">
+            Reset Password
+          </button>
+        `
+        : "Tidak ada tindakan"
+      }
+    </td>
+  </tr>
+`).join("") || '<tr><td colspan="6" class="empty">Data guru tidak ditemukan.</td></tr>';
 }
 
   async function editTeacher(id){
