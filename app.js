@@ -381,7 +381,8 @@ async function exportReportWord(){
     } : undefined,
     children: [
       new Paragraph({
-        children: [
+  alignment: bold ? AlignmentType.CENTER : AlignmentType.LEFT,
+  children: [
           new TextRun({
             text:String(text || ""),
             bold
