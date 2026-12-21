@@ -482,7 +482,7 @@ $("reportRows").querySelectorAll("tr").forEach(tr => {
       new TableRow({
         children: [
           new TableCell({
-            width: {size:25,type:WidthType.PERCENTAGE},
+            width: {size:2414,type:WidthType.DXA},
             verticalAlign: VerticalAlign.CENTER,
             ...(span > 1 ? {
               verticalMerge: VerticalMergeType.RESTART
@@ -510,7 +510,7 @@ makeCell(cells[3].innerText, false, true, 1695)
       new TableRow({
         children: [
           new TableCell({
-            width: {size:25,type:WidthType.PERCENTAGE},
+            width: {size:2414,type:WidthType.DXA},
             verticalAlign: VerticalAlign.CENTER,
             verticalMerge: VerticalMergeType.CONTINUE,
             children: [new Paragraph({text:""})]
