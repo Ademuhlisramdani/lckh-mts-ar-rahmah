@@ -663,9 +663,11 @@ makeCell(cells[2].innerText, false, true)
           ...identityParagraphs,
           new Paragraph({text:" "}),
           new Table({
-            width:{size:100,type:WidthType.PERCENTAGE},
-            rows:tableRows
-          }),
+            new Table({
+  width:{size:100,type:WidthType.PERCENTAGE},
+  columnWidths:[2414,4112,1417,1695],
+  rows:tableRows
+}),
           new Paragraph({text:" "}),
           new Table({
             width:{size:100,type:WidthType.PERCENTAGE},
