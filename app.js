@@ -413,8 +413,28 @@ async function exportReportWord(){
       await pngBlob.arrayBuffer()
     );
 
-    const makeCell = (text, bold=false, center=false) =>
+    const makeCell = (text, bold=false, center=false, width=2414) =>
   new TableCell({
+    width: {size:width, type:WidthType.DXA},
+    verticalAlign: VerticalAlign.CENTER,
+    shading: bold ? {
+      fill: "FFFF00",
+      type: "clear"
+    } : undefined,
+    children: [
+      new Paragraph({
+        alignment: (bold || center)
+          ? AlignmentType.CENTER
+          : AlignmentType.LEFT,
+        children: [
+          new TextRun({
+            text:String(text || ""),
+            bold
+          })
+        ]
+      })
+    ]
+  });
     width: {size:25, type:WidthType.PERCENTAGE},
     verticalAlign: VerticalAlign.CENTER,
     shading: bold ? {
