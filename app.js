@@ -372,17 +372,24 @@ async function exportReportWord(){
     );
 
     const makeCell = (text, bold=false) =>
-      new TableCell({
-        width: {size:25, type:WidthType.PERCENTAGE},
-        verticalAlign: VerticalAlign.CENTER,
+  new TableCell({
+    width: {size:25, type:WidthType.PERCENTAGE},
+    verticalAlign: VerticalAlign.CENTER,
+    shading: bold ? {
+      fill: "FFFF00",
+      type: "clear"
+    } : undefined,
+    children: [
+      new Paragraph({
         children: [
-          new Paragraph({
-            children: [
-              new TextRun({text:String(text || ""), bold})
-            ]
+          new TextRun({
+            text:String(text || ""),
+            bold
           })
         ]
-      });
+      })
+    ]
+  });
 
     const headers = ["Tanggal","Kegiatan Harian","Kuantitas","Out Put"];
 
