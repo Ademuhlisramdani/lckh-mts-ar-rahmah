@@ -349,3 +349,36 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
 }
 
 @media print{body{background:white}.sidebar,.topbar,footer,.section-heading,.filter-row,.panel>.section-heading,.notice{display:none!important}.main-area{margin:0;padding:0}.page{display:none!important}#reportsPage{display:block!important}.panel{border:0;padding:0}.print-heading{display:block!important}table{font-size:10pt}th,td{border:1px solid #333;padding:7px}.table-wrap{border:0;overflow:visible}.signatures{margin-top:45px;page-break-inside:avoid}}
+/* Penyempurnaan posisi kop surat */
+.letterhead{
+  display:block;
+  position:relative;
+  width:100%;
+  min-height:105px;
+  text-align:center;
+}
+
+.letterhead .print-logo{
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translateY(-50%);
+  width:100px;
+  height:100px;
+  object-fit:contain;
+}
+
+.letterhead .letterhead-text{
+  display:block;
+  width:100%;
+  text-align:center;
+  padding:0;
+  margin:0;
+}
+
+.letterhead .letterhead-text h1,
+.letterhead .letterhead-text h2,
+.letterhead .letterhead-text p{
+  width:100%;
+  text-align:center;
+}
