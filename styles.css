@@ -7,6 +7,10 @@
   object-fit:contain;
   display:block;
   margin:0 auto 18px;
+}.auth-card .eyebrow,
+.auth-card h1,
+.auth-card > .muted{
+  text-align:center;
 }.auth-card h1{font:800 30px 'Plus Jakarta Sans';margin:0}.auth-card .muted{margin:8px 0 26px}.auth-card label,.form-grid label,.filter-row label{display:block;font-size:13px;font-weight:700;margin:13px 0 7px}
 input,select,textarea{width:100%;border:1px solid #dce3eb;border-radius:10px;padding:12px 13px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:#5286b8;box-shadow:0 0 0 3px #5286b81a}.primary{background:var(--navy);color:white}.primary:hover{background:#0f2e50}.secondary{background:#eaf1f8;color:var(--navy)}.full{width:100%;margin-top:20px}.message{font-size:13px;min-height:18px;color:var(--green)}.message.error{color:#b42318}
 .app{min-height:100vh}.sidebar{width:250px;background:#102d4d;color:white;position:fixed;inset:0 auto 0 0;padding:24px 16px;display:flex;flex-direction:column}.sidebar-brand{display:flex;gap:12px;align-items:center;padding:0 8px 28px}.sidebar-brand strong,.sidebar-brand small{display:block}.sidebar-brand small{color:#9eb1c5;font-size:11px;margin-top:4px}.brand-mark.small{width:38px;height:38px;border-radius:12px;margin:0;font-size:14px;background:#315f89}.brand-logo{
