@@ -416,16 +416,6 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
   z-index:1;
 }
 
-.letterhead .print-logo{
-  position:absolute;
-  left:0;
-  top:50%;
-  transform:translateY(-50%);
-  width:100px;
-  height:100px;
-  object-fit:contain;
-}
-
 .letterhead .letterhead-text{
   display:block;
   width:100%;
