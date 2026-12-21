@@ -32,10 +32,55 @@
 
 <p id="loginMessage" class="message" role="status"></p>
       </form>
-      <p class="tiny muted">Akun dibuat oleh Administrator. Pendaftaran mandiri tidak tersedia.</p>
+      
     </section>
   </main>
+  <main id="registerView" class="auth-shell hidden">
+    <section class="auth-card">
+      <img
+        src="logo-mts-ar-rahmah.webp.png"
+        alt="Logo MTs. Ar-Rahmah"
+        class="login-logo"
+      >
 
+      <p class="eyebrow">MTs. AR-RAHMAH</p>
+      <h1>Pendaftaran Guru</h1>
+      <p class="muted">Lengkapi data untuk mengajukan akun LCKH Digital.</p>
+
+      <form id="registerForm">
+        <label for="registerName">Nama Lengkap</label>
+        <input id="registerName" type="text" required placeholder="Nama lengkap">
+
+        <label for="registerEmail">Email</label>
+        <input id="registerEmail" type="email" required placeholder="nama@email.com">
+
+        <label for="registerNuptk">NUPTK</label>
+        <input id="registerNuptk" type="text" placeholder="Nomor NUPTK">
+
+        <label for="registerJobTitle">Jabatan</label>
+        <input id="registerJobTitle" type="text" placeholder="Jabatan guru">
+
+        <label for="registerUnitWork">Unit Kerja</label>
+        <input id="registerUnitWork" type="text" value="MTs. Ar-Rahmah" required>
+
+        <label for="registerPassword">Kata Sandi</label>
+        <input id="registerPassword" type="password" minlength="8" required placeholder="Minimal 8 karakter">
+
+        <label for="registerPasswordConfirm">Konfirmasi Kata Sandi</label>
+        <input id="registerPasswordConfirm" type="password" minlength="8" required placeholder="Ulangi kata sandi">
+
+        <button class="primary full" type="submit" id="registerSubmit">
+          Ajukan Pendaftaran
+        </button>
+
+        <p id="registerMessage" class="message" role="status"></p>
+      </form>
+
+      <button class="secondary full" type="button" id="backToLogin">
+        Kembali ke Login
+      </button>
+    </section>
+  </main>
   <div id="appView" class="app hidden">
     <aside class="sidebar">
       <div class="sidebar-brand"><img
