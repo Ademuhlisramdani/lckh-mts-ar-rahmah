@@ -44,7 +44,30 @@
     const rows=(data||[]).map(x=>({date:x.activity_date,name:x.activity_name,quantity:x.quantity,output:x.output}));
     (att||[]).forEach(x=>rows.push({date:x.attendance_date,name:x.attendance_type==="masuk"?"Absensi masuk":"Absensi pulang",quantity:"1 Kegiatan",output:x.output||"Disiplin"}));
     rows.sort((a,b)=>a.date.localeCompare(b.date));
-    $("reportRows").innerHTML=rows.map(x=>`<tr><td>${escapeHtml(dateLabel(x.date))}</td><td>${escapeHtml(x.name)}</td><td>${escapeHtml(x.quantity||"")}</td><td>${escapeHtml(x.output||"")}</td></tr>`).join("")||'<tr><td colspan="4" class="empty">Belum ada catatan pada bulan ini.</td></tr>';
+    
+$("reportRows").innerHTML = rows.map((x, i) => {
+  const isFirst = i === 0 || x.date !== rows[i - 1].date;
+
+  if (isFirst) {
+    const total = rows.filter(y => y.date === x.date).length;
+
+    return `<tr>
+      <td rowspan="${total}" style="text-align:center;vertical-align:middle;">
+        ${escapeHtml(dateLabel(x.date))}
+      </td>
+      <td>${escapeHtml(x.name)}</td>
+      <td>${escapeHtml(x.quantity || "")}</td>
+      <td>${escapeHtml(x.output || "")}</td>
+    </tr>`;
+  }
+
+  return `<tr>
+    <td>${escapeHtml(x.name)}</td>
+    <td>${escapeHtml(x.quantity || "")}</td>
+    <td>${escapeHtml(x.output || "")}</td>
+  </tr>`;
+}).join("") || '<tr><td colspan="4" class="empty">Belum ada catatan pada bulan ini.</td></tr>';
+
     const [year,month]=start.slice(0,7).split("-");
     const monthName=new Date(Number(year),Number(month)-1,1).toLocaleDateString("id-ID",{month:"long",year:"numeric"});
     $("reportIdentity").innerHTML=`Nama : ${escapeHtml(profile.full_name)}<br>NUPTK : ${escapeHtml(profile.nuptk||"-")}<br>Jabatan : ${escapeHtml(profile.job_title||"-")}<br>Unit Kerja : ${escapeHtml(profile.unit_work||"MTs. Ar-Rahmah")}<br>Bulan : ${escapeHtml(monthName)}`;
