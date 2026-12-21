@@ -145,7 +145,36 @@ $("reportRows").innerHTML = rows.map((x, i) => {
       button.disabled = false;
     }
   }
-  
+  async function approveTeacher(id, status){
+  const action = status === "approved" ? "menyetujui" : "menolak";
+
+  if (!confirm("Apakah Anda yakin ingin " + action + " pendaftaran guru ini?")) {
+    return;
+  }
+
+  try {
+    const { error } = await supabaseClient
+      .from("profiles")
+      .update({
+        approval_status: status,
+        is_active: status === "approved"
+      })
+      .eq("id", id);
+
+    if (error) throw error;
+
+    alert(status === "approved"
+      ? "Akun guru berhasil disetujui."
+      : "Pendaftaran guru berhasil ditolak.");
+
+    await loadUsers();
+
+  } catch (error) {
+    alert("Gagal memperbarui persetujuan: " + error.message);
+  }
+}
+
+window.approveTeacher = approveTeacher;
 async function loadUsers(){
   const {data,error}=await supabaseClient
     .from("profiles")
