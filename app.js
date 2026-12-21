@@ -363,6 +363,15 @@ if(!profile.is_active) {
     document.querySelectorAll(".admin-only").forEach(x=>x.classList.toggle("hidden",profile.role!=="admin"));
     await loadMonthData(); setPage("dashboard");
   }
+  $("showRegister").addEventListener("click",()=>{
+  $("loginView").classList.add("hidden");
+  $("registerView").classList.remove("hidden");
+});
+
+$("backToLogin").addEventListener("click",()=>{
+  $("registerView").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+});
   $("loginForm").addEventListener("submit",async e=>{
     e.preventDefault(); msg("loginMessage","Memeriksa akun...");
     if(!supabaseClient){msg("loginMessage","Konfigurasi Supabase belum diisi pada config.js.",true);return;}
