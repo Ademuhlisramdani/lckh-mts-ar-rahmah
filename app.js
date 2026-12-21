@@ -174,9 +174,11 @@ async function loadUsers(){
     const matchSearch = searchable.includes(search);
 
     const matchStatus =
-      status === "all" ||
-      (status === "active" && u.is_active === true) ||
-      (status === "inactive" && u.is_active === false);
+  status === "all" ||
+  (status === "active" && u.approval_status === "approved" && u.is_active === true) ||
+  (status === "inactive" && u.approval_status === "approved" && u.is_active === false) ||
+  (status === "pending" && u.approval_status === "pending") ||
+  (status === "rejected" && u.approval_status === "rejected");
 
     return matchSearch && matchStatus;
   });
