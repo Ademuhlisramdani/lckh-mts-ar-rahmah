@@ -472,8 +472,8 @@ $("reportRows").querySelectorAll("tr").forEach(tr => {
             ]
           }),
           makeCell(cells[1].innerText),
-          makeCell(cells[2].innerText),
-          makeCell(cells[3].innerText)
+makeCell(cells[2].innerText, false, true),
+makeCell(cells[3].innerText, false, true)
         ]
       })
     );
@@ -491,8 +491,8 @@ $("reportRows").querySelectorAll("tr").forEach(tr => {
             children: [new Paragraph({text:""})]
           }),
           makeCell(cells[0].innerText),
-          makeCell(cells[1].innerText),
-          makeCell(cells[2].innerText)
+makeCell(cells[1].innerText, false, true),
+makeCell(cells[2].innerText, false, true)
         ]
       })
     );
