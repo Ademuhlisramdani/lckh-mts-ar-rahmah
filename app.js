@@ -346,7 +346,10 @@ async function showApp(user){
     const {data,error}=await supabaseClient.from("profiles").select("*").eq("id",user.id).single();
     if(error) throw error;
     profile=data;
-    if(!profile.is_active) throw new Error("Akun ini sedang dinonaktifkan. Hubungi administrator.");
+    if(profile.approval_status !== "approved") {
+  throw new Error("Akun Anda belum disetujui administrator. Silakan menunggu persetujuan.");
+}
+if(!profile.is_active) throw new Error("Akun ini sedang dinonaktifkan. Hubungi administrator.");
     loginView.classList.add("hidden"); appView.classList.remove("hidden");
     $("topName").textContent=profile.full_name; $("sideUser").textContent=profile.full_name+" · "+profile.email;
     $("welcomeName").textContent="Selamat datang, "+profile.full_name;
