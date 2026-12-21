@@ -80,17 +80,6 @@ input,select,textarea{width:100%;border:1px solid #dce3eb;border-radius:10px;pad
 }
 
 .print-logo{
-  grid-column:1;
-  grid-row:1;
-}
-
-.letterhead-text{
-  grid-column:2 / 4;
-  grid-row:1;
-  text-align:center;
-}
-
-.print-logo{
   width:100px;
   height:100px;
   object-fit:contain;
