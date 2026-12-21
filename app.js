@@ -496,9 +496,9 @@ $("reportRows").querySelectorAll("tr").forEach(tr => {
               })
             ]
           }),
-          makeCell(cells[1].innerText),
-makeCell(cells[2].innerText, false, true),
-makeCell(cells[3].innerText, false, true)
+          makeCell(cells[1].innerText, false, false, 4112),
+makeCell(cells[2].innerText, false, true, 1418),
+makeCell(cells[3].innerText, false, true, 1695)
         ]
       })
     );
