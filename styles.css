@@ -337,7 +337,12 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
   }
 }
 
-@media print{body{background:white}.sidebar,.topbar,footer,.section-heading,.filter-row,.panel>.section-heading,.notice{display:none!important}.main-area{margin:0;padding:0}.page{display:none!important}#reportsPage{display:block!important}.panel{border:0;padding:0}.print-heading{display:block!important}table{font-size:10pt}th,td{border:1px solid #333;padding:7px}#reportRows{
+@media print{body{background:white}.sidebar,.topbar,footer,.section-heading,.filter-row,.panel>.section-heading,.notice{display:none!important}.main-area{margin:0;padding:0}.page{display:none!important}#reportsPage{display:block!important}.panel{border:0;padding:0}.print-heading{display:block!important}table{font-size:10pt}th,td{border:1px solid #333;padding:7px}th{
+  background:#ffff00 !important;
+  color:#000000 !important;
+  -webkit-print-color-adjust:exact !important;
+  print-color-adjust:exact !important;
+}#reportRows{
   /* Baris isi tabel laporan */
 }
 
