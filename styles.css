@@ -353,6 +353,12 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
 }
 
 .table-wrap table thead th{
+  /* Rata tengah isi kolom Kuantitas dan Output */
+.table-wrap table tbody td:nth-child(3),
+.table-wrap table tbody td:nth-child(4){
+  text-align:center !important;
+  vertical-align:middle !important;
+}
   background-color:#FFFF00 !important;
   color:#000000 !important;
   text-align:center !important;
