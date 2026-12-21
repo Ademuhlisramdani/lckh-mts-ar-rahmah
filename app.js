@@ -667,8 +667,7 @@ makeCell(cells[2].innerText, false, true, 1695)
           }),
           ...identityParagraphs,
           new Paragraph({text:" "}),
-          new Table({
-            new Table({
+new Table({
   width:{size:100,type:WidthType.PERCENTAGE},
   columnWidths:[2414,4112,1417,1695],
   rows:tableRows
