@@ -415,7 +415,6 @@ async function exportReportWord(){
     ]
   });
 
-    const headers = ["Tanggal","Kegiatan Harian","Kuantitas","Out Put"];
 
     
 const headers = ["Tanggal","Kegiatan Harian","Kuantitas","Out Put"];
