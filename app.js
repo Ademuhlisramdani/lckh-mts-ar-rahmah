@@ -435,26 +435,6 @@ async function exportReportWord(){
       })
     ]
   });
-    width: {size:25, type:WidthType.PERCENTAGE},
-    verticalAlign: VerticalAlign.CENTER,
-    shading: bold ? {
-      fill: "FFFF00",
-      type: "clear"
-    } : undefined,
-    children: [
-      new Paragraph({
-        alignment: (bold || center)
-          ? AlignmentType.CENTER
-          : AlignmentType.LEFT,
-        children: [
-          new TextRun({
-            text:String(text || ""),
-            bold
-          })
-        ]
-      })
-    ]
-  });
 
     
 const headers = ["Tanggal","Kegiatan Harian","Kuantitas","Out Put"];
