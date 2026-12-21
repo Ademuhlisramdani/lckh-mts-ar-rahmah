@@ -320,6 +320,7 @@ async function showApp(user){
     try{await showApp(data.user);}catch(err){await supabaseClient.auth.signOut();msg("loginMessage",err.message,true);}
   });
 
+
 async function exportReportWord(){
   try {
     const d = window.docx;
@@ -330,10 +331,45 @@ async function exportReportWord(){
     }
 
     const {
-      Document, Packer, Paragraph, TextRun,
+      Document, Packer, Paragraph, TextRun, ImageRun,
       Table, TableRow, TableCell,
       AlignmentType, WidthType, VerticalAlign
     } = d;
+
+    // Mengambil logo dan mengubahnya menjadi PNG
+    const logoResponse = await fetch("logo-mts-ar-rahmah.webp.png");
+
+    if (!logoResponse.ok) {
+      throw new Error("File logo tidak ditemukan.");
+    }
+
+    const logoBlob = await logoResponse.blob();
+    const logoUrl = URL.createObjectURL(logoBlob);
+    const logoImage = new Image();
+
+    logoImage.src = logoUrl;
+    await logoImage.decode();
+
+    const canvas = document.createElement("canvas");
+    canvas.width = logoImage.naturalWidth;
+    canvas.height = logoImage.naturalHeight;
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(logoImage, 0, 0);
+
+    const pngBlob = await new Promise(resolve =>
+      canvas.toBlob(resolve, "image/png")
+    );
+
+    URL.revokeObjectURL(logoUrl);
+
+    if (!pngBlob) {
+      throw new Error("Logo gagal diproses.");
+    }
+
+    const logoData = new Uint8Array(
+      await pngBlob.arrayBuffer()
+    );
 
     const makeCell = (text, bold=false) =>
       new TableCell({
@@ -358,6 +394,7 @@ async function exportReportWord(){
 
     $("reportRows").querySelectorAll("tr").forEach(tr => {
       const cells = [...tr.querySelectorAll("td")];
+
       if (cells.length === 4) {
         tableRows.push(
           new TableRow({
@@ -396,60 +433,105 @@ async function exportReportWord(){
           new Paragraph({
             alignment: AlignmentType.CENTER,
             children: [
-              new TextRun({text:line,bold:line === $("signAdmin").innerText || line === $("signTeacher").innerText})
+              new TextRun({
+                text:line,
+                bold:line === $("signAdmin").innerText ||
+                     line === $("signTeacher").innerText
+              })
             ]
           })
         )
       });
 
+    // Kop surat: logo kiri, tulisan tepat di tengah kertas
+    const letterhead = new Table({
+      width: {size:100,type:WidthType.PERCENTAGE},
+      columnWidths: [1500,7000,1500],
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({
+              width: {size:15,type:WidthType.PERCENTAGE},
+              verticalAlign: VerticalAlign.CENTER,
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [
+                    new ImageRun({
+                      data: logoData,
+                      transformation: {
+                        width:85,
+                        height:98
+                      }
+                    })
+                  ]
+                })
+              ]
+            }),
+            new TableCell({
+              width: {size:70,type:WidthType.PERCENTAGE},
+              verticalAlign: VerticalAlign.CENTER,
+              children: [
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [
+                    new TextRun({
+                      text:"YAYASAN AR-ROHMAH RAHAYU SATU",
+                      bold:true,size:26
+                    })
+                  ]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [
+                    new TextRun({
+                      text:"MADRASAH TSANAWIYAH AR-RAHMAH",
+                      bold:true,size:30
+                    })
+                  ]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [
+                    new TextRun({
+                      text:'Status: Terakreditasi "A" | NSM. 121232780032 | NPSN. 69895106',
+                      size:20
+                    })
+                  ]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [
+                    new TextRun({
+                      text:"Kampus: Rahayu I RT. 02 RW. 02 Kel. Sukahurip Kec. Tamansari Kota Tasikmalaya",
+                      size:20
+                    })
+                  ]
+                }),
+                new Paragraph({
+                  alignment: AlignmentType.CENTER,
+                  children: [
+                    new TextRun({
+                      text:"Telp. 085 223 684 055 | Email: arrahrahmts2@gmail.com",
+                      size:20
+                    })
+                  ]
+                })
+              ]
+            }),
+            new TableCell({
+              width: {size:15,type:WidthType.PERCENTAGE},
+              children: [new Paragraph({text:" "})]
+            })
+          ]
+        })
+      ]
+    });
+
     const report = new Document({
       sections: [{
         children: [
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            children: [
-              new TextRun({
-                text:"YAYASAN AR-ROHMAH RAHAYU SATU",
-                bold:true,size:26
-              })
-            ]
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            children: [
-              new TextRun({
-                text:"MADRASAH TSANAWIYAH AR-RAHMAH",
-                bold:true,size:30
-              })
-            ]
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            children: [
-              new TextRun({
-                text:'Status: Terakreditasi "A" | NSM. 121232780032 | NPSN. 69895106',
-                size:20
-              })
-            ]
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            children: [
-              new TextRun({
-                text:"Kampus: Rahayu I RT. 02 RW. 02 Kel. Sukahurip Kec. Tamansari Kota Tasikmalaya",
-                size:20
-              })
-            ]
-          }),
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            children: [
-              new TextRun({
-                text:"Telp. 085 223 684 055 | Email: arrahrahmts2@gmail.com",
-                size:20
-              })
-            ]
-          }),
+          letterhead,
           new Paragraph({
             border: {
               bottom: {
@@ -511,6 +593,7 @@ async function exportReportWord(){
     alert("Gagal membuat dokumen Word: " + error.message);
   }
 }
+
   
 $("teacherForm").addEventListener("submit",createTeacher);
   $("teacherSearch").addEventListener("input",loadUsers);
