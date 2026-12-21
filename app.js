@@ -372,6 +372,71 @@ $("backToLogin").addEventListener("click",()=>{
   $("registerView").classList.add("hidden");
   $("loginView").classList.remove("hidden");
 });
+  
+$("registerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const name = $("registerName").value.trim();
+  const email = $("registerEmail").value.trim();
+  const nuptk = $("registerNuptk").value.trim();
+  const jobTitle = $("registerJobTitle").value.trim();
+  const unitWork = $("registerUnitWork").value.trim();
+  const password = $("registerPassword").value;
+  const passwordConfirm = $("registerPasswordConfirm").value;
+
+  if (password.length < 8) {
+    msg("registerMessage", "Kata sandi minimal 8 karakter.", true);
+    return;
+  }
+
+  if (password !== passwordConfirm) {
+    msg("registerMessage", "Konfirmasi kata sandi tidak sama.", true);
+    return;
+  }
+
+  const button = $("registerSubmit");
+  button.disabled = true;
+  button.textContent = "Mengirim pendaftaran...";
+
+  try {
+    if (!supabaseClient) {
+      throw new Error("Konfigurasi Supabase belum tersedia.");
+    }
+
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          full_name: name,
+          nuptk: nuptk,
+          job_title: jobTitle,
+          unit_work: unitWork
+        }
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      await supabaseClient.auth.signOut();
+    }
+
+    $("registerForm").reset();
+
+    msg(
+      "registerMessage",
+      "Pendaftaran berhasil dikirim. Akun Anda menunggu persetujuan administrator."
+    );
+
+  } catch (error) {
+    msg("registerMessage", "Pendaftaran gagal: " + error.message, true);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Ajukan Pendaftaran";
+  }
+});
+
   $("loginForm").addEventListener("submit",async e=>{
     e.preventDefault(); msg("loginMessage","Memeriksa akun...");
     if(!supabaseClient){msg("loginMessage","Konfigurasi Supabase belum diisi pada config.js.",true);return;}
