@@ -393,12 +393,16 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
 .letterhead .print-logo{
   grid-column:1;
   grid-row:1;
-  position:static;
+  position:relative;
+  left:-15px;
+  top:0;
   transform:none;
   width:90px;
   height:100px;
   object-fit:contain;
   justify-self:start;
+  align-self:center;
+  z-index:2;
 }
 
 .letterhead .letterhead-text{
