@@ -382,11 +382,32 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
 }.table-wrap{border:0;overflow:visible}.signatures{margin-top:45px;page-break-inside:avoid}}
 /* Penyempurnaan posisi kop surat */
 .letterhead{
-  display:block;
-  position:relative;
+  display:grid;
+  grid-template-columns:110px 1fr 110px;
+  align-items:center;
   width:100%;
-  min-height:105px;
+  min-height:110px;
   text-align:center;
+}
+
+.letterhead .print-logo{
+  grid-column:1;
+  grid-row:1;
+  position:static;
+  transform:none;
+  width:90px;
+  height:100px;
+  object-fit:contain;
+  justify-self:start;
+}
+
+.letterhead .letterhead-text{
+  grid-column:2 / 4;
+  grid-row:1;
+  width:100%;
+  text-align:center;
+  padding:0;
+  margin:0;
 }
 
 .letterhead .print-logo{
