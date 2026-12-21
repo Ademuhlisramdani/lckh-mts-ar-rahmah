@@ -413,7 +413,7 @@ async function exportReportWord(){
       await pngBlob.arrayBuffer()
     );
 
-    const makeCell = (text, bold=false) =>
+    const makeCell = (text, bold=false, center=false) =>
   new TableCell({
     width: {size:25, type:WidthType.PERCENTAGE},
     verticalAlign: VerticalAlign.CENTER,
@@ -423,8 +423,10 @@ async function exportReportWord(){
     } : undefined,
     children: [
       new Paragraph({
-  alignment: bold ? AlignmentType.CENTER : AlignmentType.LEFT,
-  children: [
+        alignment: (bold || center)
+          ? AlignmentType.CENTER
+          : AlignmentType.LEFT,
+        children: [
           new TextRun({
             text:String(text || ""),
             bold
@@ -433,7 +435,6 @@ async function exportReportWord(){
       })
     ]
   });
-
 
     
 const headers = ["Tanggal","Kegiatan Harian","Kuantitas","Out Put"];
