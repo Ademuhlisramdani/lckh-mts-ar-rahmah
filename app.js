@@ -529,8 +529,18 @@ async function exportReportWord(){
     });
 
     const report = new Document({
-      sections: [{
-        children: [
+  sections: [{
+    properties: {
+      page: {
+        margin: {
+          top: 850,
+          right: 1134,
+          bottom: 1134,
+          left: 1134
+        }
+      }
+    },
+    children: [
           letterhead,
           new Paragraph({
             border: {
