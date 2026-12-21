@@ -402,12 +402,14 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
 }
 
 .letterhead .letterhead-text{
-  grid-column:2 / 4;
+  grid-column:1 / 4;
   grid-row:1;
   width:100%;
   text-align:center;
-  padding:0;
+  padding:0 110px;
   margin:0;
+  box-sizing:border-box;
+  z-index:1;
 }
 
 .letterhead .print-logo{
