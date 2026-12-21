@@ -437,3 +437,72 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
   width:100%;
   text-align:center;
 }
+
+/* PERBAIKAN TAMPILAN RIWAYAT & CETAK DI HP */
+@media (max-width: 600px) {
+
+  #reportsPage .panel {
+    padding: 12px;
+    overflow: hidden;
+  }
+
+  #reportsPage .section-heading {
+    display: block;
+  }
+
+  #reportsPage .section-heading h3 {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  #reportsPage .filter-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  #reportsPage .filter-row > div,
+  #reportsPage .filter-row button {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  #reportsPage .filter-row input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #reportsPage .table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #reportsPage table {
+    min-width: 620px;
+  }
+
+  #reportsPage th,
+  #reportsPage td {
+    padding: 9px 8px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  #reportsPage .signatures {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    margin-top: 25px;
+  }
+
+  #reportsPage .signatures > div {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+}
