@@ -356,7 +356,7 @@ async function exportReportWord(){
     const {
       Document, Packer, Paragraph, TextRun, ImageRun,
       Table, TableRow, TableCell,
-      AlignmentType, WidthType, VerticalAlign
+      AlignmentType, WidthType, VerticalAlign, VerticalMergeType
     } = d;
 
     // Mengambil logo dan mengubahnya menjadi PNG
@@ -417,23 +417,71 @@ async function exportReportWord(){
 
     const headers = ["Tanggal","Kegiatan Harian","Kuantitas","Out Put"];
 
-    const tableRows = [
+    
+const headers = ["Tanggal","Kegiatan Harian","Kuantitas","Out Put"];
+
+const tableRows = [
+  new TableRow({
+    children: headers.map(x => makeCell(x,true))
+  })
+];
+
+let pendingDateMerge = 0;
+
+$("reportRows").querySelectorAll("tr").forEach(tr => {
+  const cells = [...tr.querySelectorAll("td")];
+
+  if (cells.length === 4) {
+    const span = Number(cells[0].rowSpan || 1);
+
+    tableRows.push(
       new TableRow({
-        children: headers.map(x => makeCell(x,true))
+        children: [
+          new TableCell({
+            width: {size:25,type:WidthType.PERCENTAGE},
+            verticalAlign: VerticalAlign.CENTER,
+            ...(span > 1 ? {
+              verticalMerge: VerticalMergeType.RESTART
+            } : {}),
+            children: [
+              new Paragraph({
+                alignment: AlignmentType.CENTER,
+                children: [
+                  new TextRun({text:cells[0].innerText})
+                ]
+              })
+            ]
+          }),
+          makeCell(cells[1].innerText),
+          makeCell(cells[2].innerText),
+          makeCell(cells[3].innerText)
+        ]
       })
-    ];
+    );
 
-    $("reportRows").querySelectorAll("tr").forEach(tr => {
-      const cells = [...tr.querySelectorAll("td")];
+    pendingDateMerge = span - 1;
 
-      if (cells.length === 4) {
-        tableRows.push(
-          new TableRow({
-            children: cells.map(td => makeCell(td.innerText))
-          })
-        );
-      }
-    });
+  } else if (cells.length === 3 && pendingDateMerge > 0) {
+    tableRows.push(
+      new TableRow({
+        children: [
+          new TableCell({
+            width: {size:25,type:WidthType.PERCENTAGE},
+            verticalAlign: VerticalAlign.CENTER,
+            verticalMerge: VerticalMergeType.CONTINUE,
+            children: [new Paragraph({text:""})]
+          }),
+          makeCell(cells[0].innerText),
+          makeCell(cells[1].innerText),
+          makeCell(cells[2].innerText)
+        ]
+      })
+    );
+
+    pendingDateMerge--;
+  }
+});
+
 
     const identity = $("reportIdentity").innerText
       .split("\n")
