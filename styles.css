@@ -352,8 +352,33 @@ footer{color:#9aa7b5;font-size:11px;padding:28px 0 0}
   /* Baris isi tabel laporan */
 }
 
-.table-wrap table thead th{
-  /* Rata tengah isi kolom Kuantitas dan Output */
+/* Lebar kolom tabel laporan */
+.table-wrap table{
+  width:100%;
+  table-layout:fixed;
+}
+
+.table-wrap table th:nth-child(1),
+.table-wrap table td:nth-child(1){
+  width:4.26cm;
+}
+
+.table-wrap table th:nth-child(2),
+.table-wrap table td:nth-child(2){
+  width:7.25cm;
+}
+
+.table-wrap table th:nth-child(3),
+.table-wrap table td:nth-child(3){
+  width:2.5cm;
+}
+
+.table-wrap table th:nth-child(4),
+.table-wrap table td:nth-child(4){
+  width:2.99cm;
+}
+
+/* Isi Kuantitas dan Output rata tengah */
 .table-wrap table tbody td:nth-child(3),
 .table-wrap table tbody td:nth-child(4){
   text-align:center !important;
